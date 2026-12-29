@@ -59,3 +59,26 @@ TEST(matrix_multiply_vector) {
     CHECK_NEAR(result[1], 7.0, 1e-15);
     CHECK_THROWS(m.multiply({1.0}), std::invalid_argument);
 }
+
+TEST(matrix_swap_row_with_itself_changes_nothing) {
+    Matrix m(2, 2);
+    m(1, 0) = 7;
+    m.swapRows(1, 1);
+    CHECK_NEAR(m(1, 0), 7, 0.0);
+}
+
+TEST(matrix_multiply_non_square) {
+    Matrix m(2, 3);
+    m(0, 2) = 2;
+    m(1, 0) = 3;
+    const std::vector<double> result = m.multiply({1.0, 1.0, 4.0});
+    CHECK(result.size() == 2);
+    CHECK_NEAR(result[0], 8.0, 1e-15);
+    CHECK_NEAR(result[1], 3.0, 1e-15);
+}
+
+TEST(matrix_to_string_shows_values) {
+    Matrix m(1, 1);
+    m(0, 0) = 42.5;
+    CHECK(m.toString().find("42.5") != std::string::npos);
+}
