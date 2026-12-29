@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DC Resistive Circuit Simulator: demo</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --ink:#17202a; --mute:#5d6b7a; --line:#dde2e8; --accent:#0b6bcb; --bad:#b3261e; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0f141a; --card:#171e26; --ink:#e8edf2; --mute:#9aa8b6; --line:#2b3542; --accent:#63b0ff; --bad:#ff8a80; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 system-ui,sans-serif; }
+  main { max-width:760px; margin:0 auto; padding:20px 16px 40px; }
+  h1 { font-size:1.45rem; margin:0 0 4px; } h2 { font-size:1.05rem; margin:0 0 8px; }
+  p { margin:6px 0; } .mute { color:var(--mute); font-size:.9rem; } a { color:var(--accent); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; margin-top:14px; }
+  textarea { width:100%; min-height:170px; padding:10px; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--ink); font:15px/1.5 ui-monospace,monospace; }
+  button { font:inherit; border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:8px; padding:8px 12px; cursor:pointer; }
+  button.run { background:var(--accent); border-color:var(--accent); color:var(--bg); font-weight:600; width:100%; margin-top:10px; }
+  .row { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; }
+  .scroll { overflow-x:auto; }
+  pre { margin:0; font:14px/1.6 ui-monospace,monospace; } .error { color:var(--bad); }
+  code { font-family:ui-monospace,monospace; }
+</style>
+</head>
+<body>
+<main>
+  <h1>DC Resistive Circuit Simulator</h1>
+  <p class="mute">Type a circuit, press Run, and see every voltage, current and power.</p>
+  <p class="mute"><strong>This is a demo written in JavaScript.</strong> Our C++ program is still being built by the team and is not what runs on this page.
+  <a href="https://github.com/razor-ifinite/DC-Resistive-Circuit-Simulator">See the code on GitHub</a></p>
+
+  <section class="card">
+    <h2>Your circuit</h2>
+    <div class="row" id="examples"></div>
+    <label for="netlist" class="mute">One part per line: name, node, node, value. Node 0 is ground.</label>
+    <textarea id="netlist" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+    <button class="run" id="run">Run</button>
+  </section>
+
+  <section class="card" aria-live="polite">
+    <h2>Result</h2>
+    <div class="scroll"><pre id="output"></pre></div>
+  </section>
+
+  <section class="card">
+    <h2>How to write a circuit</h2>
+    <p><code>R1 1 2 100</code>: a 100 ohm resistor between nodes 1 and 2.</p>
+    <p><code>V1 1 0 10</code>: a 10 V source, + at node 1, - at ground.</p>
+    <p><code>I1 0 2 0.002</code>: 2 mA flowing from ground into node 2.</p>
+    <p class="mute">Text after <code>#</code> is ignored. Use plain numbers in ohms, volts and amps (<code>4.7e3</code> works, <code>10k</code> does not).</p>
+  </section>
+</main>
+<script src="simulator.js"></script>
+<script>
+  const EXAMPLES = {
+    "Voltage divider": "# Voltage divider\nV1 1 0 10\nR1 1 2 100\nR2 2 0 200",
+    "Current source": "# Divider with a current source\nV1 1 0 10\nR1 1 2 100\nR2 2 0 200\nI1 0 2 0.002",
+    "Bridge": "# Unbalanced Wheatstone bridge\nV1 top 0 12\nR1 top a 100\nR2 top b 220\nR3 a 0 330\nR4 b 0 470\nR5 a b 1000",
+    "Broken circuit": "# Node 3 is not connected to ground\nV1 1 0 5\nR1 1 0 100\nR2 2 3 100"
+  };
+  const box = document.getElementById("netlist");
+  const output = document.getElementById("output");
+  function run() {
+    try {
+      output.textContent = simulate(box.value);
+      output.className = "";
+    } catch (error) {
+      output.textContent = "error: " + error.message;
+      output.className = "error";
+    }
+  }
+  for (const [label, text] of Object.entries(EXAMPLES)) {
+    const button = document.createElement("button");
+    button.textContent = label;
+    button.onclick = () => { box.value = text; run(); };
+    document.getElementById("examples").appendChild(button);
+  }
+  document.getElementById("run").onclick = run;
+  box.value = EXAMPLES["Voltage divider"];
+  run();
+</script>
+</body>
+</html>
