@@ -1,0 +1,20 @@
+name: CI
+
+# Runs on every pull request and every push to main.
+# A pull request should only be merged when this shows a green tick.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    env:
+      STRICT_FLAGS: -std=c++17 -Wall -Wextra -Wpedantic -Werror -O2
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the program (warnings count as errors)
+        run: make CXXFLAGS="$STRICT_FLAGS"
+      - name: Run the unit tests
+        run: make test CXXFLAGS="$STRICT_FLAGS"

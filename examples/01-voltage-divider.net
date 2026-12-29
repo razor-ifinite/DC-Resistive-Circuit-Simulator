@@ -1,0 +1,6 @@
+# Voltage divider: a 10 V source feeding a 100 ohm and a 200 ohm resistor in series.
+# This is the "day one" target: when the whole team's code is merged, this must print
+#   V(1) = 10.000 V     V(2) = 6.667 V     current through R1 and R2 = 33.333 mA
+V1 1 0 10
+R1 1 2 100
+R2 2 0 200
